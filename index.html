@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Programa Temático 2026 - CEI Luz Divina</title>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f0ede5;
+            font-family: -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 0.5rem;
+            color: #2c2418;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 253, 245, 0.95);
+            border-radius: 1.2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 0.8rem 0.8rem 1.2rem 0.8rem;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #dccfae;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .title-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        .main-title {
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #3f2e1e, #7c5f3a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            font-weight: 700;
+            padding: 0.1rem 0.5rem;
+            letter-spacing: -0.3px;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: #8b7a60;
+            font-style: italic;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-top: 1px dashed #dccfae;
+            padding-top: 0.3rem;
+            display: inline-block;
+            background: transparent;
+            border-radius: 20px;
+            padding: 0.2rem 0.8rem;
+            width: 100%;
+            max-width: 280px;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+            background: #f9f4e8;
+            padding: 0.6rem 0.8rem;
+            border-radius: 16px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #e8dfce;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.15s;
+            font-family: inherit;
+            color: #4a3a26;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            flex: 1;
+            min-width: 70px;
+            max-width: 120px;
+            text-align: center;
+            touch-action: manipulation;
+        }
+
+        .btn-primary { background: #b48b4a; color: white; }
+        .btn-primary:active { background: #9b753c; transform: scale(0.95); }
+
+        .btn-success { background: #5f8b6f; color: white; }
+        .btn-success:active { background: #4e735b; transform: scale(0.95); }
+
+        .btn-warning { background: #e0a84a; color: white; }
+        .btn-warning:active { background: #c78f3a; transform: scale(0.95); }
+
+        .btn-save { background: #6b8c6e; color: white; }
+        .btn-save:active { background: #557358; transform: scale(0.95); }
+
+        .search-box {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            background: white;
+            padding: 3px 10px;
+            border-radius: 30px;
+            border: 1px solid #ddcea9;
+            width: 100%;
+        }
+        .search-box input {
+            border: none;
+            padding: 6px 4px;
+            width: 100%;
+            outline: none;
+            font-family: inherit;
+            background: transparent;
+            font-size: 0.8rem;
+        }
+        .search-box span { font-size: 0.9rem; }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.6rem;
+            background: #e8dfce;
+            padding: 3px 10px;
+            border-radius: 30px;
+            justify-content: center;
+            width: 100%;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4a7c59;
+            animation: pulse 1.5s infinite;
+            flex-shrink: 0;
+        }
+        .status-dot.offline {
+            background: #b5655a;
+            animation: none;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 0.8rem;
+            margin: 0.5rem 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .agenda-table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            background-color: #fffef9;
+            border-radius: 0.8rem;
+            overflow: hidden;
+        }
+        .agenda-table th {
+            background-color: #d9cbae;
+            color: #2a241a;
+            font-weight: 700;
+            padding: 8px 6px;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid #bfae8a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .agenda-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid #ece2d0;
+            vertical-align: middle;
+        }
+        .agenda-table tr:hover td { background-color: #fef7e9; }
+
+        .editable-cell {
+            cursor: text;
+            transition: background 0.1s;
+            word-break: break-word;
+            font-size: 0.7rem;
+            padding: 3px 4px;
+            border-radius: 6px;
+            display: inline-block;
+            width: 100%;
+            min-width: 60px;
+        }
+        .editable-cell:focus {
+            background-color: #fff3db;
+            outline: 1px solid #cbb66b;
+            border-radius: 6px;
+        }
+        [contenteditable="true"] {
+            padding: 4px 5px;
+            border-radius: 6px;
+            display: inline-block;
+            width: 100%;
+            min-width: 60px;
+        }
+        .palavra-text { font-weight: 600; color: #8b5a2b; }
+
+        .insights {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px dashed #d6c8ae;
+        }
+        .card {
+            background: #fff9ef;
+            border-radius: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            flex: 1;
+            min-width: 100px;
+        }
+        .card h3 {
+            font-size: 0.7rem;
+            border-left: 3px solid #b48b4a;
+            padding-left: 0.4rem;
+            margin-bottom: 0.2rem;
+        }
+        .card p { font-size: 0.65rem; }
+        .count-badge { font-weight: 800; color: #b46f2c; margin-right: 3px; }
+        footer { text-align: center; margin-top: 0.8rem; font-size: 0.55rem; color: #af9a74; line-height: 1.4; }
+
+        .month-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.3rem;
+            margin-bottom: 0.5rem;
+        }
+        .month-btn {
+            background: #f2ebdd;
+            border: 1px solid #cfbf99;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            flex: 0 1 auto;
+        }
+        .month-btn:active {
+            background: #dccfae;
+            transform: scale(0.95);
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4a7c59;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            z-index: 3000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeOut 2.5s ease forwards;
+            max-width: 90%;
+            text-align: center;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            70% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); visibility: hidden; }
+        }
+
+        @media print {
+            body { background: white; padding: 0.1in; margin: 0; }
+            .container { box-shadow: none; padding: 0; background: white; border-radius: 0; }
+            .toolbar, .btn-group, .search-box, .insights, footer, .month-nav, .btn, .no-print, .connection-status { display: none !important; }
+            .agenda-table th, .agenda-table td { border: 1px solid #ccc; }
+            .main-title { background: none; color: black !important; -webkit-text-fill-color: black; border: none; }
+            .subtitle { background: none; color: black !important; border: none; }
+            .agenda-table { min-width: 100%; }
+        }
+
+        @media (min-width: 768px) {
+            body { padding: 1rem 2rem; }
+            .container { padding: 1.5rem 2rem; }
+            .main-title { font-size: 2rem; }
+            .subtitle { font-size: 1rem; max-width: none; }
+            .toolbar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+            .btn-group { flex: 1; }
+            .search-box { flex: 0 1 220px; }
+            .connection-status { flex: 0 1 auto; width: auto; }
+            .agenda-table { font-size: 0.85rem; min-width: 100%; }
+            .agenda-table th { font-size: 0.8rem; padding: 10px 12px; }
+            .agenda-table td { padding: 8px 12px; }
+            .editable-cell { font-size: 0.85rem; }
+            .btn { font-size: 0.8rem; padding: 8px 18px; flex: none; max-width: none; }
+            .month-btn { font-size: 0.75rem; padding: 4px 14px; }
+            .insights { gap: 1rem; }
+            .card { padding: 0.6rem 1.2rem; }
+            .card h3 { font-size: 0.85rem; }
+            .card p { font-size: 0.8rem; }
+        }
+
+        @media (max-width: 400px) {
+            .btn { font-size: 0.6rem; padding: 5px 8px; min-width: 55px; }
+            .agenda-table { font-size: 0.6rem; min-width: 500px; }
+            .editable-cell { font-size: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title-area">
+            <h1 class="main-title">✨ CEI Luz Divina ✨</h1>
+            <div id="subtitle" class="subtitle" contenteditable="true" title="Clique para editar">📖 Livro Palavras de Vida Eterna</div>
+        </div>
+    </div>
+
+    <div class="toolbar no-print">
+        <div class="btn-group">
+            <button class="btn btn-success" id="addRowEndBtn">➕ Incluir</button>
+            <button class="btn btn-primary" id="printTableBtn">🖨️ Imprimir</button>
+            <button class="btn btn-warning" id="syncNowBtn">🔄 Sincronizar</button>
+            <button class="btn btn-save" id="saveChangesBtn">💾 Salvar</button>
+        </div>
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="Buscar...">
+        </div>
+        <div class="connection-status" id="connectionStatus">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Conectando...</span>
+        </div>
+    </div>
+
+    <div class="month-nav no-print" id="monthNav"></div>
+
+    <div class="table-wrapper">
+        <table class="agenda-table" id="programTable">
+            <thead>
+                <tr>
+                    <th>📆 Data</th>
+                    <th id="colunaPalavraHeader">
+                        <span id="colunaPalavraTitulo" class="editable-column-title" contenteditable="true" title="Clique para editar">✨ Palavra</span>
+                    </th>
+                    <th>🗣️ Tema</th>
+                    <th>🤝 Recepção</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="4" style="text-align:center; padding: 1.5rem; font-size:0.8rem;">🔄 Carregando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="insights no-print">
+        <div class="card"><h3>📌 Líderes Tema</h3><p id="statsTema"></p></div>
+        <div class="card"><h3>❤️ Equipe Recepção</h3><p id="statsRecepcao"></p></div>
+        <div class="card"><h3>📅 Total</h3><p id="totalSemanas"></p></div>
+    </div>
+    <footer class="no-print">* Clique nas células para editar. Salve para confirmar.</footer>
+</div>
+
+<script>
+    // ============================================================
+    // 🔥 FIREBASE CONFIG
+    // ============================================================
+    
+    const firebaseConfig = {
+        apiKey: "AIzaSyCv86vyAhZZO7xmebGIqSPRMxqf9UScKgM",
+        authDomain: "luz-divina-176ef.firebaseapp.com",
+        projectId: "luz-divina-176ef",
+        storageBucket: "luz-divina-176ef.firebasestorage.app",
+        messagingSenderId: "812955375823",
+        appId: "1:812955375823:web:2bf5e75b89c682fdf47fba"
+    };
+    
+    let db;
+    let isFirebaseConfigured = false;
+    let firestoreUnsubscribe = null;
+    let isOnline = true;
+    let isSyncing = false;
+    let selectedRowIndex = null;
+    let currentFilter = '';
+    
+    if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            isFirebaseConfigured = true;
+            console.log("✅ Firebase inicializado");
+        } catch (e) {
+            console.error("❌ Erro Firebase:", e);
+        }
+    }
+    
+    const originalData = [
+        { data: "2026-01-14", palavra: "62. No campo do verbo.", tema: "MARCILEY", recepcao: "EVALDO" },
+        { data: "2026-01-21", palavra: "63. No campo da vida.", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-01-28", palavra: "64. Êxito.", tema: "PATRICIA", recepcao: "MARCILEY" },
+        { data: "2026-02-04", palavra: "65. Defesa.", tema: "MARCILEY", recepcao: "ADRIANA" },
+        { data: "2026-02-11", palavra: "66. O primeiro passo.", tema: "MIRIAM", recepcao: "PATRICIA" },
+        { data: "2026-02-18", palavra: "67. A melhor medida.", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-02-25", palavra: "68. Aguardemos.", tema: "MARCILEY", recepcao: "ADRIANA" },
+        { data: "2026-03-04", palavra: "69. Na luz da compaixão.", tema: "MIRIAM", recepcao: "MARCILEY" },
+        { data: "2026-03-11", palavra: "70. Pacifica sempre.", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-03-18", palavra: "71. Olhos.", tema: "MARCILEY", recepcao: "MAURICIO" },
+        { data: "2026-03-25", palavra: "72. Ouvidos.", tema: "MIRIAM", recepcao: "EVALDO" },
+        { data: "2026-04-01", palavra: "73. Excesso.", tema: "PATRICIA", recepcao: "MAURICIO" },
+        { data: "2026-04-08", palavra: "74. Nossa cruz.", tema: "MIRIAM", recepcao: "PATRICIA" },
+        { data: "2026-04-15", palavra: "75. Libertemos.", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-04-22", palavra: "76. Socorramos.", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-04-29", palavra: "77. Se procuras o melhor.", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-05-06", palavra: "78. Melhorando sempre.", tema: "MIRIAM", recepcao: "MARCOS" },
+        { data: "2026-05-13", palavra: "79. Pacifiquemos.", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-05-20", palavra: "80. Bendigamos.", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-05-27", palavra: "81. Prosseguindo.", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-06-03", palavra: "82. Tua obra.", tema: "MIRIAM", recepcao: "MARCOS" },
+        { data: "2026-06-10", palavra: "83. Presença divina.", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-06-17", palavra: "84. Divinos dons.", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-06-24", palavra: "85. Se aspiras a servir.", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-07-01", palavra: "86. Não te inquietes.", tema: "MIRIAM", recepcao: "MARCOS" },
+        { data: "2026-07-08", palavra: "87. Alimento verbal.", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-07-15", palavra: "88. Vasos de barro.", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-07-22", palavra: "89. Inesquecível advertência.", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-07-29", palavra: "90. Em constante renovação.", tema: "MIRIAM", recepcao: "MARCOS" }
+    ];
+
+    let currentData = [];
+
+    // ==================== FUNÇÕES ====================
+    function mostrarNotificacao(mensagem, tipo = "sucesso") {
+        const toast = document.createElement('div');
+        toast.className = 'toast-message';
+        if (tipo === "sucesso") toast.style.background = "#4a7c59";
+        else if (tipo === "erro") toast.style.background = "#b5655a";
+        else if (tipo === "info") toast.style.background = "#6c8b9e";
+        else toast.style.background = "#e0a84a";
+        toast.textContent = mensagem;
+        document.body.appendChild(toast);
+        setTimeout(() => { if (toast && toast.remove) toast.remove(); }, 2500);
+    }
+    
+    function atualizarStatus(conectado) {
+        isOnline = conectado;
+        const dot = document.getElementById('statusDot');
+        const text = document.getElementById('statusText');
+        if (conectado && isFirebaseConfigured) {
+            dot.className = 'status-dot';
+            text.textContent = '🔥 Online';
+        } else if (!isFirebaseConfigured) {
+            dot.className = 'status-dot offline';
+            text.textContent = '💾 Local';
+        } else {
+            dot.className = 'status-dot offline';
+            text.textContent = '⚠️ Offline';
+        }
+    }
+    
+    function formatDateToBR(dateStr) {
+        if (!dateStr) return "";
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatDateToISO(brDate) {
+        if (!brDate) return "";
+        let parts = brDate.split('/');
+        if (parts.length === 3) {
+            let year = parts[2];
+            let month = parts[1].padStart(2,'0');
+            let day = parts[0].padStart(2,'0');
+            if (year.length === 4 && month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+                return `${year}-${month}-${day}`;
+            }
+        }
+        return brDate;
+    }
+    
+    function salvarLocalmente(dados) {
+        try {
+            localStorage.setItem("cei_programa_backup", JSON.stringify(dados));
+            localStorage.setItem("cei_programa_last_update", new Date().toISOString());
+        } catch(e) {}
+    }
+    
+    function carregarLocalmente() {
+        try {
+            const local = localStorage.getItem("cei_programa_backup");
+            if (local) return JSON.parse(local);
+        } catch(e) {}
+        return null;
+    }
+    
+    async function salvarNoFirebase(dados) {
+        if (!isFirebaseConfigured || !db || !isOnline) {
+            salvarLocalmente(dados);
+            return false;
+        }
+        try {
+            await db.collection("programa_2026").doc("programa_data").set({
+                data: dados,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            return true;
+        } catch (e) {
+            console.error("Erro Firebase:", e);
+            salvarLocalmente(dados);
+            isOnline = false;
+            atualizarStatus(false);
+            return false;
+        }
+    }
+    
+    async function carregarDoFirebase() {
+        const localData = carregarLocalmente();
+        if (localData) {
+            currentData = localData;
+            renderizarTabela();
+        }
+        
+        if (!isFirebaseConfigured || !db) {
+            if (!localData) {
+                currentData = JSON.parse(JSON.stringify(originalData));
+                renderizarTabela();
+                salvarLocalmente(currentData);
+            }
+            atualizarStatus(false);
+            return;
+        }
+        
+        try {
+            const doc = await db.collection("programa_2026").doc("programa_data").get();
+            if (doc.exists && doc.data().data) {
+                currentData = doc.data().data;
+                salvarLocalmente(currentData);
+            } else if (!localData) {
+                currentData = JSON.parse(JSON.stringify(originalData));
+                await salvarNoFirebase(currentData);
+            }
+            renderizarTabela();
+            atualizarStatus(true);
+        } catch (e) {
+            console.error("Erro carregar:", e);
+            if (!localData) {
+                currentData = JSON.parse(JSON.stringify(originalData));
+                renderizarTabela();
+            }
+            atualizarStatus(false);
+        }
+    }
+    
+    function subscribeToFirestore() {
+        if (!isFirebaseConfigured || !db) return;
+        if (firestoreUnsubscribe) firestoreUnsubscribe();
+        
+        firestoreUnsubscribe = db.collection("programa_2026").doc("programa_data")
+            .onSnapshot((doc) => {
+                if (doc.exists && doc.data().data && !isSyncing) {
+                    const novosDados = doc.data().data;
+                    if (JSON.stringify(novosDados) !== JSON.stringify(currentData)) {
+                        currentData = novosDados;
+                        salvarLocalmente(currentData);
+                        renderizarTabela();
+                        mostrarNotificacao("🔄 Atualizado!");
+                    }
+                }
+                atualizarStatus(true);
+                isOnline = true;
+            }, (error) => {
+                console.error("Erro snapshot:", error);
+                atualizarStatus(false);
+                isOnline = false;
+            });
+    }
+    
+    async function sincronizarAgora() {
+        if (!isFirebaseConfigured) {
+            mostrarNotificacao("Firebase não configurado.", "erro");
+            return;
+        }
+        isSyncing = true;
+        mostrarNotificacao("🔄 Sincronizando...", "info");
+        const sucesso = await salvarNoFirebase(currentData);
+        isSyncing = false;
+        if (sucesso) {
+            mostrarNotificacao("✅ Sincronizado!");
+            atualizarStatus(true);
+        } else {
+            mostrarNotificacao("⚠️ Falha na sincronização.", "erro");
+        }
+    }
+    
+    async function salvarAlteracoes() {
+        mostrarNotificacao("💾 Salvando...", "info");
+        const sucesso = await salvarNoFirebase(currentData);
+        if (sucesso) {
+            mostrarNotificacao("✅ Alterações salvas!");
+        } else {
+            mostrarNotificacao("⚠️ Salvo apenas localmente.", "erro");
+        }
+    }
+    
+    async function editarCelula(idx, campo, novoValor) {
+        if (currentData[idx] && currentData[idx][campo] !== undefined) {
+            if (campo === 'tema' || campo === 'recepcao') {
+                currentData[idx][campo] = novoValor.toUpperCase();
+            } else {
+                currentData[idx][campo] = novoValor;
+            }
+            renderizarTabela();
+        }
+    }
+    
+    function generateNewItem() {
+        let newNumber = 91;
+        let lastDate = "2026-08-05";
+        if (currentData.length > 0) {
+            const lastItem = currentData[currentData.length-1];
+            const matchNum = lastItem.palavra.match(/(\d+)\./);
+            if (matchNum) newNumber = parseInt(matchNum[1]) + 1;
+            else newNumber = currentData.length + 62;
+            if (lastItem.data && lastItem.data.match(/\d{4}-\d{2}-\d{2}/)) {
+                let date = new Date(lastItem.data);
+                date.setDate(date.getDate() + 7);
+                lastDate = date.toISOString().split('T')[0];
+            }
+        }
+        return {
+            data: lastDate,
+            palavra: `${newNumber}. Nova reflexão.`,
+            tema: "NOVO",
+            recepcao: "COLABORADOR"
+        };
+    }
+    
+    async function addToEndExecutar() {
+        const newItem = generateNewItem();
+        currentData.push(newItem);
+        let counter = 62;
+        for (let i = 0; i < currentData.length; i++) {
+            const match = currentData[i].palavra.match(/(\d+)\.\s*(.*)/);
+            if (match && match[1] && match[2]) {
+                currentData[i].palavra = `${counter}. ${match[2]}`;
+            } else if (match && match[1]) {
+                currentData[i].palavra = `${counter}. ${currentData[i].palavra.substring(match[1].length + 2)}`;
+            } else {
+                currentData[i].palavra = `${counter}. ${currentData[i].palavra}`;
+            }
+            counter++;
+        }
+        selectedRowIndex = currentData.length - 1;
+        renderizarTabela();
+        mostrarNotificacao("✅ Nova semana adicionada!");
+    }
+    
+    function renderizarTabela() {
+        const tbody = document.getElementById('tableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        
+        if (!currentData || currentData.length === 0) {
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 4;
+            cell.textContent = "📋 Nenhuma semana. Clique em 'Incluir'.";
+            cell.style.textAlign = "center";
+            cell.style.padding = "1.5rem";
+            cell.style.fontStyle = "italic";
+            cell.style.color = "#8b7a60";
+            cell.style.fontSize = "0.8rem";
+            atualizarStats();
+            return;
+        }
+        
+        currentData.forEach((item, idx) => {
+            const row = tbody.insertRow();
+            if (selectedRowIndex === idx) row.classList.add('selected-row-highlight');
+            
+            const tdData = row.insertCell(0);
+            const dataSpan = document.createElement('span');
+            dataSpan.setAttribute('contenteditable', 'true');
+            dataSpan.classList.add('editable-cell');
+            dataSpan.textContent = formatDateToBR(item.data);
+            dataSpan.addEventListener('blur', async function(e) {
+                const newValue = e.target.textContent.trim();
+                if (newValue && newValue !== formatDateToBR(item.data)) {
+                    const iso = formatDateToISO(newValue);
+                    await editarCelula(idx, 'data', iso || newValue);
+                } else if (!newValue) {
+                    e.target.textContent = formatDateToBR(item.data);
+                }
+            });
+            tdData.appendChild(dataSpan);
+            
+            const tdPalavra = row.insertCell(1);
+            const palavraSpan = document.createElement('span');
+            palavraSpan.setAttribute('contenteditable', 'true');
+            palavraSpan.classList.add('editable-cell', 'palavra-text');
+            palavraSpan.textContent = item.palavra;
+            palavraSpan.addEventListener('blur', async (e) => {
+                const newValue = e.target.textContent.trim();
+                if (newValue && newValue !== item.palavra) {
+                    await editarCelula(idx, 'palavra', newValue);
+                } else if (!newValue) {
+                    e.target.textContent = item.palavra;
+                }
+            });
+            tdPalavra.appendChild(palavraSpan);
+            
+            const tdTema = row.insertCell(2);
+            const temaSpan = document.createElement('span');
+            temaSpan.setAttribute('contenteditable', 'true');
+            temaSpan.classList.add('editable-cell');
+            temaSpan.style.background = "#e7ddca";
+            temaSpan.style.padding = "2px 8px";
+            temaSpan.style.borderRadius = "30px";
+            temaSpan.style.display = "inline-block";
+            temaSpan.textContent = item.tema;
+            temaSpan.addEventListener('blur', async (e) => {
+                const newValue = e.target.textContent.trim().toUpperCase();
+                if (newValue && newValue !== item.tema) {
+                    await editarCelula(idx, 'tema', newValue);
+                } else if (!newValue) {
+                    e.target.textContent = item.tema;
+                }
+            });
+            tdTema.appendChild(temaSpan);
+            
+            const tdRecep = row.insertCell(3);
+            const recepSpan = document.createElement('span');
+            recepSpan.setAttribute('contenteditable', 'true');
+            recepSpan.classList.add('editable-cell');
+            recepSpan.style.background = "#f3ecd9";
+            recepSpan.style.padding = "2px 8px";
+            recepSpan.style.borderRadius = "30px";
+            recepSpan.style.display = "inline-block";
+            recepSpan.textContent = item.recepcao;
+            recepSpan.addEventListener('blur', async (e) => {
+                const newValue = e.target.textContent.trim().toUpperCase();
+                if (newValue && newValue !== item.recepcao) {
+                    await editarCelula(idx, 'recepcao', newValue);
+                } else if (!newValue) {
+                    e.target.textContent = item.recepcao;
+                }
+            });
+            tdRecep.appendChild(recepSpan);
+            
+            row.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'BUTTON' && !e.target.isContentEditable) {
+                    selectedRowIndex = idx;
+                    renderizarTabela();
+                }
+            });
+        });
+        atualizarStats();
+    }
+    
+    function atualizarStats() {
+        const temaCount = new Map(), recepCount = new Map();
+        currentData.forEach(item => {
+            const temaKey = (item.tema || "").toUpperCase();
+            const recepKey = (item.recepcao || "").toUpperCase();
+            temaCount.set(temaKey, (temaCount.get(temaKey) || 0) + 1);
+            recepCount.set(recepKey, (recepCount.get(recepKey) || 0) + 1);
+        });
+        const sortedTema = Array.from(temaCount.entries()).sort((a,b)=>b[1]-a[1]);
+        const sortedRecep = Array.from(recepCount.entries()).sort((a,b)=>b[1]-a[1]);
+        document.getElementById('statsTema').innerHTML = sortedTema.map(([n,q],i)=>`<span class="count-badge">${n}</span> (${q}x)${i<sortedTema.length-1?' • ':''}`).join('') || 'Nenhum';
+        document.getElementById('statsRecepcao').innerHTML = sortedRecep.map(([n,q],i)=>`<span class="count-badge">${n}</span> (${q}x)${i<sortedRecep.length-1?' • ':''}`).join('') || 'Nenhum';
+        document.getElementById('totalSemanas').innerText = currentData.length;
+        aplicarFiltro();
+    }
+    
+    function aplicarFiltro() {
+        const term = currentFilter.trim().toLowerCase();
+        const rows = document.querySelectorAll('#tableBody tr');
+        rows.forEach(row => {
+            if (term === '' || row.innerText.toLowerCase().includes(term)) {
+                row.style.display = '';
+            } else row.style.display = 'none';
+        });
+    }
+    
+    function printTable() { window.print(); }
+    
+    function buildMonthFilter() {
+        const container = document.getElementById('monthNav');
+        if (!container) return;
+        container.innerHTML = '';
+        const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+        months.forEach((month, idx) => {
+            const btn = document.createElement('button');
+            btn.textContent = month;
+            btn.classList.add('month-btn');
+            btn.addEventListener('click', () => {
+                const monthNum = idx+1;
+                const monthStr = monthNum<10?`0${monthNum}`:`${monthNum}`;
+                document.querySelectorAll('#tableBody tr').forEach(row => {
+                    const firstCell = row.cells[0];
+                    if (firstCell && firstCell.innerText.split('/')[1] === monthStr) row.style.display = '';
+                    else row.style.display = 'none';
+                });
+                document.getElementById('searchInput').value = '';
+                currentFilter = '';
+            });
+            container.appendChild(btn);
+        });
+        const allBtn = document.createElement('button');
+        allBtn.textContent = '📋 Todos';
+        allBtn.classList.add('month-btn');
+        allBtn.style.background = "#dcc78f";
+        allBtn.addEventListener('click', () => { 
+            document.getElementById('searchInput').value = ''; 
+            currentFilter = ''; 
+            aplicarFiltro(); 
+        });
+        container.appendChild(allBtn);
+    }
+    
+    function setupSearch() {
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.addEventListener('input', (e) => { 
+            currentFilter = e.target.value; 
+            aplicarFiltro(); 
+        });
+    }
+    
+    function setupColumnTitleEditing() {
+        const colunaTitulo = document.getElementById('colunaPalavraTitulo');
+        if (colunaTitulo) {
+            const savedTitle = localStorage.getItem('colunaPalavraTitulo');
+            if (savedTitle && savedTitle.trim()) colunaTitulo.textContent = savedTitle;
+            colunaTitulo.addEventListener('blur', function() {
+                const newTitle = colunaTitulo.textContent.trim();
+                if (newTitle) localStorage.setItem('colunaPalavraTitulo', newTitle);
+            });
+        }
+    }
+    
+    function setupEditableSubtitle() {
+        const subtitleEl = document.getElementById('subtitle');
+        if (subtitleEl) {
+            const saved = localStorage.getItem('programSubtitleCEI2026');
+            if (saved && saved.trim()) subtitleEl.textContent = saved;
+            subtitleEl.addEventListener('blur', () => {
+                const newSubtitle = subtitleEl.textContent.trim();
+                if (newSubtitle) localStorage.setItem('programSubtitleCEI2026', newSubtitle);
+            });
+        }
+    }
+    
+    function setupButtons() {
+        document.getElementById('addRowEndBtn')?.addEventListener('click', addToEndExecutar);
+        document.getElementById('printTableBtn')?.addEventListener('click', printTable);
+        document.getElementById('syncNowBtn')?.addEventListener('click', sincronizarAgora);
+        document.getElementById('saveChangesBtn')?.addEventListener('click', salvarAlteracoes);
+    }
+    
+    async function init() {
+        setupButtons();
+        setupSearch();
+        buildMonthFilter();
+        setupEditableSubtitle();
+        setupColumnTitleEditing();
+        await carregarDoFirebase();
+        subscribeToFirestore();
+        mostrarNotificacao("✅ Programa carregado!", "sucesso");
+    }
+    
+    init();
+</script>
+</body>
+</html>
