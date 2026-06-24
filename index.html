@@ -185,7 +185,7 @@
 
         .agenda-table {
             width: 100%;
-            min-width: 600px;
+            min-width: 700px;
             border-collapse: collapse;
             font-size: 0.7rem;
             background-color: #fffef9;
@@ -204,11 +204,14 @@
             position: sticky;
             top: 0;
             z-index: 10;
+            text-align: center;
+            vertical-align: middle;
         }
         .agenda-table td {
             padding: 6px 4px;
             border-bottom: 1px solid #ece2d0;
             vertical-align: middle;
+            text-align: left;
         }
         .agenda-table tr:hover td { background-color: #fef7e9; }
 
@@ -235,7 +238,23 @@
             width: 100%;
             min-width: 60px;
         }
-        .palavra-text { font-weight: 600; color: #8b5a2b; }
+        .capitulo-text { font-weight: 600; color: #8b5a2b; }
+        .leitura-text { font-style: italic; color: #5a6b4a; }
+
+        .editable-column-title {
+            cursor: text;
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .editable-column-title:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .editable-column-title:focus {
+            background: #fff3db;
+            outline: 1px solid #cbb66b;
+        }
 
         .insights {
             display: flex;
@@ -340,7 +359,7 @@
 
         @media (max-width: 400px) {
             .btn { font-size: 0.6rem; padding: 5px 8px; min-width: 55px; }
-            .agenda-table { font-size: 0.6rem; min-width: 500px; }
+            .agenda-table { font-size: 0.6rem; min-width: 600px; }
             .editable-cell { font-size: 0.6rem; }
         }
     </style>
@@ -377,16 +396,19 @@
         <table class="agenda-table" id="programTable">
             <thead>
                 <tr>
-                    <th>📆 Data</th>
-                    <th id="colunaPalavraHeader">
-                        <span id="colunaPalavraTitulo" class="editable-column-title" contenteditable="true" title="Clique para editar">✨ Palavra</span>
+                    <th style="text-align: center;">📆 Data</th>
+                    <th id="colunaPalavraHeader" style="text-align: center;">
+                        <span id="colunaPalavraTitulo" class="editable-column-title" contenteditable="true" title="Clique para editar">📖 Capítulo</span>
                     </th>
-                    <th>🗣️ Tema</th>
-                    <th>🤝 Recepção</th>
+                    <th id="colunaLeituraHeader" style="text-align: center;">
+                        <span id="colunaLeituraTitulo" class="editable-column-title" contenteditable="true" title="Clique para editar">📖 Leitura</span>
+                    </th>
+                    <th style="text-align: center;">🗣️ Tema</th>
+                    <th style="text-align: center;">🤝 Recepção</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
-                <tr><td colspan="4" style="text-align:center; padding: 1.5rem; font-size:0.8rem;">🔄 Carregando...</td></tr>
+                <tr><td colspan="5" style="text-align:center; padding: 1.5rem; font-size:0.8rem;">🔄 Carregando...</td></tr>
             </tbody>
         </table>
     </div>
@@ -433,35 +455,35 @@
     }
     
     const originalData = [
-        { data: "2026-01-14", palavra: "62. No campo do verbo.", tema: "MARCILEY", recepcao: "EVALDO" },
-        { data: "2026-01-21", palavra: "63. No campo da vida.", tema: "MIRIAM", recepcao: "MAURICIO" },
-        { data: "2026-01-28", palavra: "64. Êxito.", tema: "PATRICIA", recepcao: "MARCILEY" },
-        { data: "2026-02-04", palavra: "65. Defesa.", tema: "MARCILEY", recepcao: "ADRIANA" },
-        { data: "2026-02-11", palavra: "66. O primeiro passo.", tema: "MIRIAM", recepcao: "PATRICIA" },
-        { data: "2026-02-18", palavra: "67. A melhor medida.", tema: "PATRICIA", recepcao: "EVALDO" },
-        { data: "2026-02-25", palavra: "68. Aguardemos.", tema: "MARCILEY", recepcao: "ADRIANA" },
-        { data: "2026-03-04", palavra: "69. Na luz da compaixão.", tema: "MIRIAM", recepcao: "MARCILEY" },
-        { data: "2026-03-11", palavra: "70. Pacifica sempre.", tema: "PATRICIA", recepcao: "ADRIANA" },
-        { data: "2026-03-18", palavra: "71. Olhos.", tema: "MARCILEY", recepcao: "MAURICIO" },
-        { data: "2026-03-25", palavra: "72. Ouvidos.", tema: "MIRIAM", recepcao: "EVALDO" },
-        { data: "2026-04-01", palavra: "73. Excesso.", tema: "PATRICIA", recepcao: "MAURICIO" },
-        { data: "2026-04-08", palavra: "74. Nossa cruz.", tema: "MIRIAM", recepcao: "PATRICIA" },
-        { data: "2026-04-15", palavra: "75. Libertemos.", tema: "PATRICIA", recepcao: "ADRIANA" },
-        { data: "2026-04-22", palavra: "76. Socorramos.", tema: "MIRIAM", recepcao: "MAURICIO" },
-        { data: "2026-04-29", palavra: "77. Se procuras o melhor.", tema: "PATRICIA", recepcao: "EVALDO" },
-        { data: "2026-05-06", palavra: "78. Melhorando sempre.", tema: "MIRIAM", recepcao: "MARCOS" },
-        { data: "2026-05-13", palavra: "79. Pacifiquemos.", tema: "PATRICIA", recepcao: "ADRIANA" },
-        { data: "2026-05-20", palavra: "80. Bendigamos.", tema: "MIRIAM", recepcao: "MAURICIO" },
-        { data: "2026-05-27", palavra: "81. Prosseguindo.", tema: "PATRICIA", recepcao: "EVALDO" },
-        { data: "2026-06-03", palavra: "82. Tua obra.", tema: "MIRIAM", recepcao: "MARCOS" },
-        { data: "2026-06-10", palavra: "83. Presença divina.", tema: "PATRICIA", recepcao: "ADRIANA" },
-        { data: "2026-06-17", palavra: "84. Divinos dons.", tema: "MIRIAM", recepcao: "MAURICIO" },
-        { data: "2026-06-24", palavra: "85. Se aspiras a servir.", tema: "PATRICIA", recepcao: "EVALDO" },
-        { data: "2026-07-01", palavra: "86. Não te inquietes.", tema: "MIRIAM", recepcao: "MARCOS" },
-        { data: "2026-07-08", palavra: "87. Alimento verbal.", tema: "PATRICIA", recepcao: "ADRIANA" },
-        { data: "2026-07-15", palavra: "88. Vasos de barro.", tema: "MIRIAM", recepcao: "MAURICIO" },
-        { data: "2026-07-22", palavra: "89. Inesquecível advertência.", tema: "PATRICIA", recepcao: "EVALDO" },
-        { data: "2026-07-29", palavra: "90. Em constante renovação.", tema: "MIRIAM", recepcao: "MARCOS" }
+        { data: "2026-01-14", palavra: "62. No campo do verbo.", leitura: "", tema: "MARCILEY", recepcao: "EVALDO" },
+        { data: "2026-01-21", palavra: "63. No campo da vida.", leitura: "", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-01-28", palavra: "64. Êxito.", leitura: "", tema: "PATRICIA", recepcao: "MARCILEY" },
+        { data: "2026-02-04", palavra: "65. Defesa.", leitura: "", tema: "MARCILEY", recepcao: "ADRIANA" },
+        { data: "2026-02-11", palavra: "66. O primeiro passo.", leitura: "", tema: "MIRIAM", recepcao: "PATRICIA" },
+        { data: "2026-02-18", palavra: "67. A melhor medida.", leitura: "", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-02-25", palavra: "68. Aguardemos.", leitura: "", tema: "MARCILEY", recepcao: "ADRIANA" },
+        { data: "2026-03-04", palavra: "69. Na luz da compaixão.", leitura: "", tema: "MIRIAM", recepcao: "MARCILEY" },
+        { data: "2026-03-11", palavra: "70. Pacifica sempre.", leitura: "", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-03-18", palavra: "71. Olhos.", leitura: "", tema: "MARCILEY", recepcao: "MAURICIO" },
+        { data: "2026-03-25", palavra: "72. Ouvidos.", leitura: "", tema: "MIRIAM", recepcao: "EVALDO" },
+        { data: "2026-04-01", palavra: "73. Excesso.", leitura: "", tema: "PATRICIA", recepcao: "MAURICIO" },
+        { data: "2026-04-08", palavra: "74. Nossa cruz.", leitura: "", tema: "MIRIAM", recepcao: "PATRICIA" },
+        { data: "2026-04-15", palavra: "75. Libertemos.", leitura: "", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-04-22", palavra: "76. Socorramos.", leitura: "", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-04-29", palavra: "77. Se procuras o melhor.", leitura: "", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-05-06", palavra: "78. Melhorando sempre.", leitura: "", tema: "MIRIAM", recepcao: "MARCOS" },
+        { data: "2026-05-13", palavra: "79. Pacifiquemos.", leitura: "", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-05-20", palavra: "80. Bendigamos.", leitura: "", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-05-27", palavra: "81. Prosseguindo.", leitura: "", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-06-03", palavra: "82. Tua obra.", leitura: "", tema: "MIRIAM", recepcao: "MARCOS" },
+        { data: "2026-06-10", palavra: "83. Presença divina.", leitura: "", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-06-17", palavra: "84. Divinos dons.", leitura: "", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-06-24", palavra: "85. Se aspiras a servir.", leitura: "", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-07-01", palavra: "86. Não te inquietes.", leitura: "", tema: "MIRIAM", recepcao: "MARCOS" },
+        { data: "2026-07-08", palavra: "87. Alimento verbal.", leitura: "", tema: "PATRICIA", recepcao: "ADRIANA" },
+        { data: "2026-07-15", palavra: "88. Vasos de barro.", leitura: "", tema: "MIRIAM", recepcao: "MAURICIO" },
+        { data: "2026-07-22", palavra: "89. Inesquecível advertência.", leitura: "", tema: "PATRICIA", recepcao: "EVALDO" },
+        { data: "2026-07-29", palavra: "90. Em constante renovação.", leitura: "", tema: "MIRIAM", recepcao: "MARCOS" }
     ];
 
     let currentData = [];
@@ -668,6 +690,7 @@
         return {
             data: lastDate,
             palavra: `${newNumber}. Nova reflexão.`,
+            leitura: "",
             tema: "NOVO",
             recepcao: "COLABORADOR"
         };
@@ -701,7 +724,7 @@
         if (!currentData || currentData.length === 0) {
             const row = tbody.insertRow();
             const cell = row.insertCell(0);
-            cell.colSpan = 4;
+            cell.colSpan = 5;
             cell.textContent = "📋 Nenhuma semana. Clique em 'Incluir'.";
             cell.style.textAlign = "center";
             cell.style.padding = "1.5rem";
@@ -735,7 +758,7 @@
             const tdPalavra = row.insertCell(1);
             const palavraSpan = document.createElement('span');
             palavraSpan.setAttribute('contenteditable', 'true');
-            palavraSpan.classList.add('editable-cell', 'palavra-text');
+            palavraSpan.classList.add('editable-cell', 'capitulo-text');
             palavraSpan.textContent = item.palavra;
             palavraSpan.addEventListener('blur', async (e) => {
                 const newValue = e.target.textContent.trim();
@@ -747,7 +770,20 @@
             });
             tdPalavra.appendChild(palavraSpan);
             
-            const tdTema = row.insertCell(2);
+            const tdLeitura = row.insertCell(2);
+            const leituraSpan = document.createElement('span');
+            leituraSpan.setAttribute('contenteditable', 'true');
+            leituraSpan.classList.add('editable-cell', 'leitura-text');
+            leituraSpan.textContent = item.leitura || "";
+            leituraSpan.addEventListener('blur', async (e) => {
+                const newValue = e.target.textContent.trim();
+                if (newValue !== (item.leitura || "")) {
+                    await editarCelula(idx, 'leitura', newValue);
+                }
+            });
+            tdLeitura.appendChild(leituraSpan);
+            
+            const tdTema = row.insertCell(3);
             const temaSpan = document.createElement('span');
             temaSpan.setAttribute('contenteditable', 'true');
             temaSpan.classList.add('editable-cell');
@@ -766,7 +802,7 @@
             });
             tdTema.appendChild(temaSpan);
             
-            const tdRecep = row.insertCell(3);
+            const tdRecep = row.insertCell(4);
             const recepSpan = document.createElement('span');
             recepSpan.setAttribute('contenteditable', 'true');
             recepSpan.classList.add('editable-cell');
@@ -866,13 +902,23 @@
     }
     
     function setupColumnTitleEditing() {
-        const colunaTitulo = document.getElementById('colunaPalavraTitulo');
-        if (colunaTitulo) {
+        const colunaPalavraTitulo = document.getElementById('colunaPalavraTitulo');
+        if (colunaPalavraTitulo) {
             const savedTitle = localStorage.getItem('colunaPalavraTitulo');
-            if (savedTitle && savedTitle.trim()) colunaTitulo.textContent = savedTitle;
-            colunaTitulo.addEventListener('blur', function() {
-                const newTitle = colunaTitulo.textContent.trim();
+            if (savedTitle && savedTitle.trim()) colunaPalavraTitulo.textContent = savedTitle;
+            colunaPalavraTitulo.addEventListener('blur', function() {
+                const newTitle = colunaPalavraTitulo.textContent.trim();
                 if (newTitle) localStorage.setItem('colunaPalavraTitulo', newTitle);
+            });
+        }
+        
+        const colunaLeituraTitulo = document.getElementById('colunaLeituraTitulo');
+        if (colunaLeituraTitulo) {
+            const savedTitle = localStorage.getItem('colunaLeituraTitulo');
+            if (savedTitle && savedTitle.trim()) colunaLeituraTitulo.textContent = savedTitle;
+            colunaLeituraTitulo.addEventListener('blur', function() {
+                const newTitle = colunaLeituraTitulo.textContent.trim();
+                if (newTitle) localStorage.setItem('colunaLeituraTitulo', newTitle);
             });
         }
     }
