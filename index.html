@@ -594,6 +594,13 @@
             const doc = await db.collection("programa_2026").doc("programa_data").get();
             if (doc.exists && doc.data().data) {
                 currentData = doc.data().data;
+                // Garantir que todos os itens tenham o campo 'leitura'
+                currentData = currentData.map(item => {
+                    if (!item.hasOwnProperty('leitura')) {
+                        item.leitura = "";
+                    }
+                    return item;
+                });
                 salvarLocalmente(currentData);
             } else if (!localData) {
                 currentData = JSON.parse(JSON.stringify(originalData));
@@ -619,8 +626,15 @@
             .onSnapshot((doc) => {
                 if (doc.exists && doc.data().data && !isSyncing) {
                     const novosDados = doc.data().data;
-                    if (JSON.stringify(novosDados) !== JSON.stringify(currentData)) {
-                        currentData = novosDados;
+                    // Garantir que todos os itens tenham o campo 'leitura'
+                    const dadosComLeitura = novosDados.map(item => {
+                        if (!item.hasOwnProperty('leitura')) {
+                            item.leitura = "";
+                        }
+                        return item;
+                    });
+                    if (JSON.stringify(dadosComLeitura) !== JSON.stringify(currentData)) {
+                        currentData = dadosComLeitura;
                         salvarLocalmente(currentData);
                         renderizarTabela();
                         mostrarNotificacao("🔄 Atualizado!");
