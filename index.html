@@ -215,6 +215,36 @@
         }
         .agenda-table tr:hover td { background-color: #fef7e9; }
 
+        /* ===== COLUNA TEMA MAIS COMPACTA ===== */
+        .agenda-table th:nth-child(4),
+        .agenda-table td:nth-child(4) {
+            width: 80px;
+            min-width: 60px;
+            max-width: 100px;
+            text-align: center;
+        }
+
+        .agenda-table th:nth-child(5),
+        .agenda-table td:nth-child(5) {
+            width: 100px;
+            min-width: 80px;
+            max-width: 130px;
+            text-align: center;
+        }
+
+        .agenda-table th:nth-child(1) {
+            width: 85px;
+            min-width: 75px;
+        }
+        .agenda-table th:nth-child(2) {
+            width: auto;
+            min-width: 150px;
+        }
+        .agenda-table th:nth-child(3) {
+            width: auto;
+            min-width: 120px;
+        }
+
         .editable-cell {
             cursor: text;
             transition: background 0.1s;
@@ -240,6 +270,17 @@
         }
         .capitulo-text { font-weight: 600; color: #8b5a2b; }
         .leitura-text { font-style: italic; color: #5a6b4a; }
+
+        /* Tema e Recepção com fundo mais compacto */
+        .agenda-table td:nth-child(4) .editable-cell,
+        .agenda-table td:nth-child(5) .editable-cell {
+            padding: 2px 6px;
+            font-size: 0.65rem;
+            min-width: 40px;
+            width: auto;
+            display: inline-block;
+            text-align: center;
+        }
 
         .editable-column-title {
             cursor: text;
@@ -355,12 +396,28 @@
             .card { padding: 0.6rem 1.2rem; }
             .card h3 { font-size: 0.85rem; }
             .card p { font-size: 0.8rem; }
+
+            .agenda-table th:nth-child(4),
+            .agenda-table td:nth-child(4) {
+                width: 90px;
+                min-width: 70px;
+                max-width: 110px;
+            }
+            .agenda-table td:nth-child(4) .editable-cell {
+                font-size: 0.75rem;
+            }
         }
 
         @media (max-width: 400px) {
             .btn { font-size: 0.6rem; padding: 5px 8px; min-width: 55px; }
             .agenda-table { font-size: 0.6rem; min-width: 600px; }
             .editable-cell { font-size: 0.6rem; }
+            .agenda-table th:nth-child(4),
+            .agenda-table td:nth-child(4) {
+                width: 60px;
+                min-width: 50px;
+                max-width: 70px;
+            }
         }
     </style>
 </head>
@@ -594,13 +651,6 @@
             const doc = await db.collection("programa_2026").doc("programa_data").get();
             if (doc.exists && doc.data().data) {
                 currentData = doc.data().data;
-                // Garantir que todos os itens tenham o campo 'leitura'
-                currentData = currentData.map(item => {
-                    if (!item.hasOwnProperty('leitura')) {
-                        item.leitura = "";
-                    }
-                    return item;
-                });
                 salvarLocalmente(currentData);
             } else if (!localData) {
                 currentData = JSON.parse(JSON.stringify(originalData));
@@ -626,15 +676,8 @@
             .onSnapshot((doc) => {
                 if (doc.exists && doc.data().data && !isSyncing) {
                     const novosDados = doc.data().data;
-                    // Garantir que todos os itens tenham o campo 'leitura'
-                    const dadosComLeitura = novosDados.map(item => {
-                        if (!item.hasOwnProperty('leitura')) {
-                            item.leitura = "";
-                        }
-                        return item;
-                    });
-                    if (JSON.stringify(dadosComLeitura) !== JSON.stringify(currentData)) {
-                        currentData = dadosComLeitura;
+                    if (JSON.stringify(novosDados) !== JSON.stringify(currentData)) {
+                        currentData = novosDados;
                         salvarLocalmente(currentData);
                         renderizarTabela();
                         mostrarNotificacao("🔄 Atualizado!");
@@ -805,6 +848,7 @@
             temaSpan.style.padding = "2px 8px";
             temaSpan.style.borderRadius = "30px";
             temaSpan.style.display = "inline-block";
+            temaSpan.style.fontSize = "0.65rem";
             temaSpan.textContent = item.tema;
             temaSpan.addEventListener('blur', async (e) => {
                 const newValue = e.target.textContent.trim().toUpperCase();
